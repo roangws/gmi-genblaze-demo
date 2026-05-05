@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GMI × Genblaze</title>
+<style>
+  :root {
+    --bg: #000000;
+    --panel: #171717;
+    --line: #2a2a2a;
+    --ink: #ffffff;
+    --muted: #a3a3a3;
+    --accent: #ddea4d;
+    --accent-hover: #c9d83c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Inter", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--ink); text-decoration: none; }
+
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand { font-weight: 700; letter-spacing: -0.01em; font-size: 16px; }
+  .brand b { color: var(--accent); font-weight: 700; }
+  header .cta {
+    background: var(--accent);
+    color: #000;
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  header .cta:hover { background: var(--accent-hover); }
+
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 96px 24px 64px;
+  }
+
+  h1 {
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 0 0 20px;
+    font-weight: 700;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede {
+    font-size: 17px;
+    color: var(--muted);
+    margin: 0 0 56px;
+    max-width: 520px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 28px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--panel);
+    resize: vertical;
+  }
+  textarea:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--panel);
+    font-family: ui-monospace, "SF Mono", monospace;
+  }
+
+  details.creds {
+    margin-top: 24px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  details.creds summary {
+    padding: 14px 16px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  details.creds summary::-webkit-details-marker { display: none; }
+  details.creds summary::after { content: "+"; color: var(--accent); font-size: 16px; }
+  details.creds[open] summary::after { content: "−"; }
+  details.creds summary .pill {
+    font-size: 10px;
+    padding: 3px 8px;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    margin-left: 8px;
+  }
+  details.creds summary .pill.live { color: var(--accent); border-color: var(--accent); }
+  details.creds .creds-body { padding: 4px 16px 16px; }
+  details.creds .creds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  details.creds label { margin-top: 14px; }
+  details.creds .hint { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+  @media (max-width: 540px) { details.creds .creds-grid { grid-template-columns: 1fr; } }
+
+  button {
+    margin-top: 32px;
+    background: var(--accent);
+    color: #000;
+    border: 0;
+    border-radius: 0;
+    padding: 14px 28px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; cursor: progress; }
+
+  .status {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 20px;
+    font-family: ui-monospace, "SF Mono", monospace;
+  }
+  .status.error { color: #ff6464; }
+
+  .results { display: none; margin-top: 64px; }
+  .results.show { display: block; }
+  .results > div + div { margin-top: 32px; }
+  .results h3 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .results img, .results video {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--line);
+    background: #000;
+  }
+
+  .skeleton {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    background: linear-gradient(90deg, #111 0%, #1f1f1f 50%, #111 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  .stage { display: none; }
+  .stage.show { display: block; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 24px 32px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">GMI <b>×</b> GENBLAZE</div>
+  <a class="cta" href="https://gmicloud.ai" target="_blank" rel="noopener">Start in Console ↗</a>
+</header>
+
+<main>
+  <h1>Generate.<br><em>Animate.</em></h1>
+  <p class="lede">Image-to-video pipeline on GMI Cloud, powered by the Genblaze SDK.</p>
+
+  <label for="prompt">Image prompt</label>
+  <textarea id="prompt">a man walking in a sunny park with his German Shepherd, photorealistic, golden hour</textarea>
+
+  <label for="motion">Motion prompt</label>
+  <textarea id="motion">the dog wags its tail, gentle camera push-in</textarea>
+
+  <details class="creds" id="credsBox">
+    <summary>
+      <span>Credentials <span class="pill" id="credsPill">demo mode</span></span>
+    </summary>
+    <div class="creds-body">
+      <label for="gmi_key">GMI API Key</label>
+      <input type="password" id="gmi_key" placeholder="gmi-..." autocomplete="off">
+
+      <div class="creds-grid">
+        <div>
+          <label for="b2_key_id">B2 Key ID</label>
+          <input type="text" id="b2_key_id" placeholder="00..." autocomplete="off">
+        </div>
+        <div>
+          <label for="b2_app_key">B2 App Key</label>
+          <input type="password" id="b2_app_key" placeholder="K00..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="creds-grid">
+        <div>
+          <label for="b2_bucket">B2 Bucket</label>
+          <input type="text" id="b2_bucket" placeholder="my-bucket" autocomplete="off">
+        </div>
+        <div>
+          <label for="b2_region">B2 Region</label>
+          <input type="text" id="b2_region" placeholder="us-east-005" autocomplete="off" value="us-east-005">
+        </div>
+      </div>
+
+      <div class="hint">Stored only in your browser (localStorage). Sent per-request to your local Flask backend. Leave empty to use demo mode with sample assets.</div>
+    </div>
+  </details>
+
+  <button id="go">Generate</button>
+  <div id="status" class="status"></div>
+
+  <div id="results" class="results">
+    <div id="imageStage" class="stage">
+      <h3>Image · {{ image_model }}</h3>
+      <div id="imgSkeleton" class="skeleton">› generating image…</div>
+      <img id="img" alt="" style="display:none">
+    </div>
+    <div id="videoStage" class="stage">
+      <h3>Video · {{ video_model }}</h3>
+      <div id="vidSkeleton" class="skeleton">› animating with kling… ~1–2 min</div>
+      <video id="vid" controls autoplay muted loop playsinline style="display:none"></video>
+    </div>
+  </div>
+</main>
+
+<footer>Genblaze SDK · GMI Cloud</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const btn = $("go"), statusEl = $("status"), results = $("results");
+
+  const CRED_FIELDS = ["gmi_key", "b2_key_id", "b2_app_key", "b2_bucket", "b2_region"];
+  const STORE_KEY = "gmi_genblaze_creds";
+
+  function loadCreds() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      CRED_FIELDS.forEach(f => { if (saved[f]) $(f).value = saved[f]; });
+    } catch {}
+    updatePill();
+  }
+  function saveCreds() {
+    const obj = {};
+    CRED_FIELDS.forEach(f => obj[f] = $(f).value.trim());
+    localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+    updatePill();
+  }
+  function updatePill() {
+    const live = $("gmi_key").value.trim() && $("b2_bucket").value.trim();
+    const pill = $("credsPill");
+    pill.textContent = live ? "live" : "demo mode";
+    pill.classList.toggle("live", !!live);
+  }
+  CRED_FIELDS.forEach(f => $(f).addEventListener("input", saveCreds));
+  loadCreds();
+
+  async function postJSON(url, body) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try { const e = await res.json(); if (e.error) detail = e.error; } catch {}
+      throw new Error(detail);
+    }
+    return res.json();
+  }
+
+  function showImage(url) {
+    $("imgSkeleton").style.display = "none";
+    const img = $("img");
+    img.style.display = "block";
+    img.src = url;
+  }
+  function showVideo(url) {
+    $("vidSkeleton").style.display = "none";
+    const vid = $("vid");
+    vid.style.display = "block";
+    vid.src = url;
+  }
+  function resetStages() {
+    ["imageStage", "videoStage"].forEach(id => $(id).classList.remove("show"));
+    ["imgSkeleton", "vidSkeleton"].forEach(id => $(id).style.display = "flex");
+    ["img", "vid"].forEach(id => { $(id).style.display = "none"; $(id).removeAttribute("src"); });
+  }
+
+  btn.addEventListener("click", async () => {
+    const prompt = $("prompt").value.trim();
+    const motion = $("motion").value.trim();
+    const creds = Object.fromEntries(CRED_FIELDS.map(f => [f, $(f).value.trim()]));
+
+    btn.disabled = true;
+    statusEl.classList.remove("error");
+    resetStages();
+    results.classList.add("show");
+
+    // Stage 1: image
+    $("imageStage").classList.add("show");
+    statusEl.textContent = "› step 1/2 · generating image with " + "{{ image_model }}" + "…";
+    let imageData;
+    try {
+      imageData = await postJSON("/api/image", { prompt, ...creds });
+      showImage(imageData.image_url);
+    } catch (err) {
+      statusEl.classList.add("error");
+      statusEl.textContent = err.message?.includes("Failed to fetch")
+        ? "✗ Backend not running. Start: flask --app app run --port 8000"
+        : "✗ image: " + err.message;
+      btn.disabled = false;
+      return;
+    }
+
+    // Stage 2: video (uses image from stage 1)
+    $("videoStage").classList.add("show");
+    statusEl.textContent = "› step 2/2 · animating with " + "{{ video_model }}" + " (~1–2 min)…";
+    try {
+      const videoData = await postJSON("/api/video", {
+        motion, ...creds,
+        image_url: imageData.image_url,
+        image_key: imageData.image_key,
+      });
+      showVideo(videoData.video_url);
+      statusEl.textContent = imageData.demo ? "› demo mode (no creds set)" : "› done.";
+    } catch (err) {
+      statusEl.classList.add("error");
+      statusEl.textContent = "✗ video: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
